@@ -27,7 +27,7 @@
   --accent-deep:#0b6fa4;    /* mesmo azul, profundo p/ CTA (WCAG AA) */
   --accent-darker:#095a86;
   --accent-soft:#e9f4fb;
-  --radius:2px;
+  --radius:12px;
   --fs:18px;                /* corpo generoso por padrão */
   --gutter:clamp(20px,4vw,56px);
 }
@@ -829,12 +829,22 @@ header nav.links .submenu a[aria-current="page"]{background:var(--accent-soft);c
   header nav.links a[aria-current="page"],header nav.links a.is-active{background:transparent;color:var(--accent-deep)}
   .nav-item{flex-wrap:wrap}
   .nav-item .sub-toggle{display:none}
+  /* Separação minimalista, sem caixas: cada grupo fecha com um fio
+     quase invisível e respiro; os subitens recuam com um ponto azul,
+     como os marcadores do restante do site */
+  header nav.links>a:not(.btn-primary),header nav.links>.nav-item{
+    border-bottom:1px solid #e8f1f8;padding-bottom:14px;margin-bottom:14px}
   header nav.links .submenu{display:block;position:static;
-    background:transparent;border-radius:0;padding:2px 0 14px 20px;min-width:0;width:100%}
+    background:transparent;border:none;border-radius:0;padding:0 0 2px;min-width:0;width:100%}
   .submenu::before{display:none}
-  header nav.links .submenu a{color:var(--muted);font-size:1.04rem;font-weight:400;min-height:46px;padding:9px 2px;border-radius:0}
+  header nav.links .submenu a{position:relative;color:var(--muted);font-size:1.04rem;font-weight:400;
+    min-height:46px;padding:9px 2px 9px 24px;border-radius:0;justify-content:flex-start}
+  header nav.links .submenu a::before{content:"";position:absolute;left:4px;top:50%;
+    width:6px;height:6px;border-radius:50%;background:var(--accent);transform:translateY(-50%)}
+  header nav.links .submenu a .arr{display:none}
   header nav.links .submenu a:hover{background:transparent;color:var(--accent-deep)}
   header nav.links .submenu a[aria-current="page"]{background:transparent;color:var(--accent-deep);font-weight:500}
+  header nav.links .submenu a[aria-current="page"]::before{background:var(--accent-deep)}
   .nav-press .submenu a:first-child{display:none}
   header nav.links a.btn-primary{margin-top:22px;color:#fff;background:var(--accent-deep);font-size:1.05rem;border-radius:11px}
   header nav.links a.btn-primary:hover{background:var(--accent-darker);color:#fff}
@@ -1706,6 +1716,102 @@ a.c-tag{text-decoration:none}
 html{font-size:90%}
 body{font-size:15.3px}
 @media (min-width:641px) and (max-width:1024px){body{font-size:14px}}
+
+/* ——— Pontas arredondadas em todo o site (pedido do Felipe): nenhum bloco,
+   foto, cartão ou moldura com canto quadrado, inclusive na página inicial
+   (moldura da fachada, fotos do dia a dia, cartões das unidades e o
+   formulário), seguindo o padrão já usado nas páginas internas
+   (fotos 18–24px, cartões 20–22px, botões/campos 11–12px). ——— */
+figure .frame{border-radius:22px}
+figure .frame img:not(.hero-selo){border-radius:13px}
+.split img.photo,.gcard img{border-radius:18px}
+.unit{border-radius:22px}
+form{border-radius:22px}
+input,select,textarea{border-radius:12px}
+.doc-card{border-radius:16px}
+.council-photo,.council-photo img{border-radius:14px}
+@media (max-width:1024px){
+  header nav.links{border-radius:24px 0 0 24px}
+}
+@media (max-width:640px){
+  figure .frame{border-radius:18px}
+  figure .frame img:not(.hero-selo){border-radius:10px}
+  .split img.photo,.gcard img{border-radius:16px}
+  .unit,form{border-radius:18px}
+}
+
+/* ——— Quem somos · Missão, Visão e Valores travada no scroll (pedido do
+   Felipe): a seção fica fixa na tela enquanto o usuário rola, revelando
+   missão → visão → compromisso uma a uma, com a linha de progresso
+   avançando; só depois da última opção ela destrava e a página segue.
+   Seção alta + painel sticky interno; o progresso é ligado ao scroll
+   (funciona também voltando). Só entra com JS e sem
+   prefers-reduced-motion (classe .mvv-pin); sem isso, a seção fica
+   normal, com tudo visível. overflow:clip recorta os círculos
+   decorativos sem criar contêiner de rolagem (que quebraria o sticky). ——— */
+html.mvv-pin #missao-visao-valores{--mvv-top:69px;height:300vh;height:300svh;
+  min-height:0;padding:0;display:block;overflow:clip;scroll-snap-align:none}
+html.mvv-pin #missao-visao-valores>.wrap{position:sticky;top:var(--mvv-top);
+  height:calc(100vh - var(--mvv-top));height:calc(100svh - var(--mvv-top));
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(20px,4vh,44px) 0}
+html.mvv-pin .qs-mvv .qs-reveal{opacity:.16;transform:translateY(26px);
+  transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+html.mvv-pin .qs-mvv .qs-reveal:nth-child(n){transition-delay:0s}
+html.mvv-pin .qs-mvv .qs-reveal .qs-step-icon{transform:scale(.8);
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1);transition-delay:0s}
+html.mvv-pin .qs-mvv .qs-reveal.inview{opacity:1;transform:none}
+html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
+/* Telas baixas no desktop: compacta para o painel caber na altura útil */
+@media (min-width:1021px) and (max-height:740px){
+  html.mvv-pin #missao-visao-valores .qs-conselho-head{margin-bottom:22px}
+  html.mvv-pin .qs-mvv{padding-top:34px}
+  html.mvv-pin .qs-step{padding:24px 26px}
+  html.mvv-pin .qs-step-icon{width:58px;height:58px}
+  html.mvv-pin .qs-step-icon svg{width:28px;height:28px}
+  html.mvv-pin .qs-step h3{margin-top:16px;font-size:1.35rem}
+  html.mvv-pin .qs-step p{font-size:.95rem;line-height:1.6}
+}
+/* Celular/tablet: mesmo trava-e-revela, cartões empilhados compactos e
+   a linha de progresso vira uma barra acima dos cartões */
+@media (max-width:1020px){
+  html.mvv-pin #missao-visao-valores{height:270vh;height:270svh}
+  html.mvv-pin #missao-visao-valores>.wrap{padding:12px 0}
+  html.mvv-pin #missao-visao-valores .qs-conselho-head{gap:10px;margin-bottom:14px}
+  html.mvv-pin #missao-visao-valores .qs-label{margin-bottom:8px}
+  html.mvv-pin #missao-visao-valores .anchor-title{font-size:1.78rem}
+  html.mvv-pin #missao-visao-valores .anchor-lead{font-size:.94rem;line-height:1.52}
+  html.mvv-pin .qs-mvv{gap:12px;padding-top:24px}
+  html.mvv-pin .qs-mvv-track{display:block;left:2px;right:2px;top:7px;height:3px}
+  html.mvv-pin .qs-step{gap:14px;padding:15px 18px;border-radius:20px}
+  html.mvv-pin .qs-step-icon{width:44px;height:44px}
+  html.mvv-pin .qs-step-icon svg{width:22px;height:22px}
+  html.mvv-pin .qs-step h3{font-size:1.1rem;margin-bottom:4px}
+  html.mvv-pin .qs-step p{font-size:.9rem;line-height:1.54}
+}
+@media (max-width:1020px) and (max-height:760px){
+  html.mvv-pin #missao-visao-valores>.wrap{padding:8px 0}
+  html.mvv-pin #missao-visao-valores .qs-conselho-head{gap:8px;margin-bottom:10px}
+  html.mvv-pin #missao-visao-valores .anchor-title{font-size:1.6rem}
+  html.mvv-pin #missao-visao-valores .anchor-lead{font-size:.9rem;line-height:1.48}
+  html.mvv-pin .qs-mvv{gap:10px;padding-top:20px}
+  html.mvv-pin .qs-step{padding:12px 16px}
+  html.mvv-pin .qs-step-icon{width:40px;height:40px}
+  html.mvv-pin .qs-step-icon svg{width:20px;height:20px}
+  html.mvv-pin .qs-step p{font-size:.87rem;line-height:1.48}
+}
+/* Celular baixo: o texto de apoio sai do painel travado para os três
+   cartões caberem inteiros na tela durante a revelação */
+@media (max-width:1020px) and (max-height:700px){
+  html.mvv-pin #missao-visao-valores .anchor-lead{display:none}
+}
+/* Altura muito curta (ex.: celular deitado): sem trava, tudo visível */
+@media (max-height:520px){
+  html.mvv-pin #missao-visao-valores{height:auto;padding:clamp(52px,9vh,80px) 0}
+  html.mvv-pin #missao-visao-valores>.wrap{position:static;height:auto;display:block;padding:0}
+  html.mvv-pin .qs-mvv .qs-reveal{opacity:1;transform:none}
+  html.mvv-pin .qs-mvv .qs-reveal .qs-step-icon{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1813,7 +1919,7 @@ body{font-size:15.3px}
   <div class="wrap">
     <div class="sec-head">
       <span class="sec-index" aria-hidden="true">01</span>
-      <div class="sec-title"><span class="label">O Instituto</span><h2>Mais que uma instituição: uma casa, uma família.</h2></div>
+      <div class="sec-title"><span class="label">O Instituto</span><h2>Mais que uma instituição:<br>uma casa, uma família.</h2></div>
     </div>
     <div class="split">
       <div class="col-text">
@@ -2251,7 +2357,7 @@ body{font-size:15.3px}
       <h2 class="anchor-title">Missão, Visão e Valores</h2>
     </div>
     <div>
-      <p class="lead anchor-lead">O propósito que guia o Instituto Casa Sábios: cuidar de quem tanto cuidou de nós, com dignidade, respeito e carinho. Conheça as três frentes dessa identidade, lado a lado.</p>
+      <p class="lead anchor-lead">O propósito que guia o Instituto Casa Sábios: cuidar de quem tanto cuidou de nós, com dignidade, respeito e carinho. Role a página e conheça, uma a uma, as três frentes dessa identidade.</p>
     </div>
   </div>
   <div class="qs-mvv" id="qsMvv">
@@ -3649,49 +3755,80 @@ body{font-size:15.3px}
 })();
 </script>
 <script>
-/* Quem somos · Missão/Visão/Valores: revelação sequencial no scroll.
-   Cada passo (missão → visão → compromisso) aparece quando entra na tela,
-   um por vez, e a linha de progresso acompanha o avanço da rolagem.
-   Com prefers-reduced-motion, tudo fica visível sem animação. */
+/* Quem somos · Missão/Visão/Valores travada no scroll: a seção fica fixa
+   (sticky) enquanto o usuário rola e revela missão → visão → compromisso
+   uma a uma, com a linha de progresso ligada ao scroll; só depois da
+   última opção ela destrava e a página continua. Voltando o scroll, as
+   opções se escondem na ordem inversa. Com prefers-reduced-motion (ou
+   navegador sem overflow:clip, que quebraria o sticky), sem trava:
+   tudo visível / revelação simples ao entrar na tela. */
 (function () {
-  var steps = document.querySelectorAll('.qs-mvv .qs-reveal');
+  var section = document.getElementById('missao-visao-valores');
+  var box = document.getElementById('qsMvv');
+  if (!section || !box) return;
+  var steps = box.querySelectorAll('.qs-reveal');
+  var fill = box.querySelector('.qs-mvv-fill');
   if (!steps.length) return;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !('IntersectionObserver' in window)) {
-    steps.forEach(function (s) { s.classList.add('inview'); });
-    var fillFull = document.querySelector('.qs-mvv-fill');
-    if (fillFull) fillFull.style.width = '100%';
+  var canPin = !reduced && window.CSS && CSS.supports && CSS.supports('overflow', 'clip');
+
+  if (!canPin) {
+    if (reduced || !('IntersectionObserver' in window)) {
+      steps.forEach(function (s) { s.classList.add('inview'); });
+      if (fill) fill.style.width = '100%';
+      return;
+    }
+    document.documentElement.classList.add('qs-js');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('inview');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35, rootMargin: '0px 0px -8% 0px' });
+    steps.forEach(function (s) { io.observe(s); });
+    if (fill) fill.style.width = '100%';
     return;
   }
-  document.documentElement.classList.add('qs-js');
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('inview');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.35, rootMargin: '0px 0px -8% 0px' });
-  steps.forEach(function (s) { io.observe(s); });
 
-  var box = document.getElementById('qsMvv');
-  var fill = box ? box.querySelector('.qs-mvv-fill') : null;
-  if (!box || !fill) return;
+  document.documentElement.classList.add('qs-js', 'mvv-pin');
+  var header = document.querySelector('header');
+  var headerH = 69;
+  /* Fração do percurso travado em que cada opção aparece: a missão já
+     surge na aproximação, a visão no meio e o compromisso perto do fim,
+     com uma pausa final antes de destravar. */
+  var thresholds = [-0.16, 0.36, 0.70];
   var ticking = false;
+
+  function measure() {
+    headerH = header ? header.offsetHeight : 69;
+    section.style.setProperty('--mvv-top', headerH + 'px');
+  }
   function update() {
     ticking = false;
-    var rect = box.getBoundingClientRect();
-    var anchor = window.innerHeight * 0.62;
-    var progress = (anchor - rect.top) / rect.height;
-    progress = Math.max(0, Math.min(1, progress));
-    fill.style.width = (progress * 100).toFixed(1) + '%';
+    var rect = section.getBoundingClientRect();
+    if (!rect.height) return; /* página Quem somos oculta em outra rota */
+    var travel = rect.height - (window.innerHeight - headerH);
+    var p = travel > 0 ? (headerH - rect.top) / travel : 1;
+    steps.forEach(function (s, i) {
+      s.classList.toggle('inview', p >= thresholds[i]);
+    });
+    if (fill) {
+      var f = Math.max(0, Math.min(1, p / thresholds[2]));
+      fill.style.width = (f * 100).toFixed(1) + '%';
+    }
   }
   function onScroll() {
     if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  measure();
   update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { measure(); onScroll(); });
+  window.addEventListener('hashchange', function () {
+    window.requestAnimationFrame(function () { measure(); update(); });
+  });
 })();
 </script>
 <script>
