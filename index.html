@@ -804,6 +804,8 @@ body.menu-open{overflow:hidden}
   padding:10px;display:none}
 .submenu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
 .nav-item:hover .submenu,.nav-item:focus-within .submenu,.nav-item.open .submenu{display:block;animation:submenu-in .2s ease}
+/* Depois de clicar num item, a guia fecha mesmo com o mouse parado sobre o menu */
+.nav-item.no-hover:hover .submenu{display:none}
 @keyframes submenu-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 header nav.links .submenu a{color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:14px;
   min-height:48px;padding:10px 14px;border-radius:9px;font-size:.97rem;font-weight:400}
@@ -812,6 +814,11 @@ header nav.links .submenu a .arr{color:var(--accent);opacity:0;transition:opacit
 header nav.links .submenu a:hover .arr{opacity:1}
 header nav.links a[aria-current="page"],header nav.links a.is-active{background:rgba(255,255,255,.18)}
 header nav.links .submenu a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-deep);font-weight:500}
+/* Guia do Início: todas as seções da página inicial, um pouco mais
+   compacta para caber inteira na tela; rola por dentro se faltar altura */
+.submenu-home{max-height:calc(100dvh - var(--header-h) - 24px);overflow-y:auto;overscroll-behavior:contain}
+header nav.links .submenu-home a{min-height:44px;padding:8px 14px}
+#perguntas-frequentes{scroll-margin-top:calc(var(--header-h) + 16px)}
 
 /* Drawer mobile/tablet: painel branco à direita, como na referência */
 @media (max-width:1024px){
@@ -846,6 +853,8 @@ header nav.links .submenu a[aria-current="page"]{background:var(--accent-soft);c
   header nav.links .submenu a[aria-current="page"]{background:transparent;color:var(--accent-deep);font-weight:500}
   header nav.links .submenu a[aria-current="page"]::before{background:var(--accent-deep)}
   .nav-press .submenu a:first-child{display:none}
+  /* No drawer, a guia do Início abre inteira: quem rola é o próprio menu */
+  .submenu-home{max-height:none;overflow:visible}
   header nav.links a.btn-primary{margin-top:22px;color:#fff;background:var(--accent-deep);font-size:1.05rem;border-radius:11px}
   header nav.links a.btn-primary:hover{background:var(--accent-darker);color:#fff}
   body.menu-open .menu-btn{color:var(--ink);border-color:var(--line-strong);background:#fff}
@@ -1932,7 +1941,23 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
     </a>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
     <nav class="links" id="menu" aria-label="Navegação principal">
-      <a href="#/inicio" data-nav="inicio">Início</a>
+      <div class="nav-item nav-home">
+        <a href="#/inicio" data-nav="inicio">Início</a>
+        <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Abrir seções da página inicial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="submenu submenu-home">
+          <a href="#/inicio">Início<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/o-instituto">O Instituto<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/cuidados-e-estrutura">Cuidados &amp; Estrutura<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/equipe">Equipe<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/dia-a-dia">Dia a Dia<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/projetos">Projetos<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/nossas-unidades">Nossas Unidades<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/confianca">Confiança<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/como-ajudar">Como Ajudar<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/perguntas-frequentes">Perguntas frequentes<span class="arr" aria-hidden="true">→</span></a>
+          <a href="#/inicio/agende-sua-visita">Agende sua visita<span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
       <div class="nav-item">
         <a href="#/quem-somos" data-nav="quem-somos">Quem somos</a>
         <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Abrir seções de Quem somos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -2285,7 +2310,7 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
       </article>
     </div>
 
-    <div class="faq">
+    <div class="faq" id="perguntas-frequentes">
       <h2>Perguntas frequentes</h2>
       <details>
         <summary>Como agendo uma visita?</summary>
@@ -3745,7 +3770,14 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
   });
   menu.addEventListener('click',function(e){
     var link=e.target.closest('a');
-    if(link){closeMenu();closeDropdowns();link.blur();}
+    if(link){
+      closeMenu();closeDropdowns();link.blur();
+      var item=link.closest('.nav-item');
+      if(item){
+        item.classList.add('no-hover');
+        item.addEventListener('mouseleave',function(){item.classList.remove('no-hover');},{once:true});
+      }
+    }
   });
   // Dropdowns Quem somos / Transparência (clique/toque; hover e foco via CSS)
   var navItems=menu.querySelectorAll('.nav-item');
@@ -3763,6 +3795,7 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
     if(!toggle)return;
     toggle.addEventListener('click',function(e){
       e.stopPropagation();
+      item.classList.remove('no-hover');
       var open=item.classList.toggle('open');
       toggle.setAttribute('aria-expanded',open?'true':'false');
       closeDropdowns(item);
@@ -3891,6 +3924,17 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
   // Transparência, Estatuto/Regimento/LEI/Demonstrações são âncoras da página
   // única; Contratos, Compras e Prestação de Contas são páginas próprias.
   var ANCHORS={
+    // Guia do Início: cada item rola até a sua seção na página inicial
+    'inicio/o-instituto':['inicio','instituto'],
+    'inicio/cuidados-e-estrutura':['inicio','cuidados'],
+    'inicio/equipe':['inicio','equipe'],
+    'inicio/dia-a-dia':['inicio','dia-a-dia'],
+    'inicio/projetos':['inicio','projetos'],
+    'inicio/nossas-unidades':['inicio','unidades'],
+    'inicio/confianca':['inicio','confianca'],
+    'inicio/como-ajudar':['inicio','ajudar'],
+    'inicio/perguntas-frequentes':['inicio','perguntas-frequentes'],
+    'inicio/agende-sua-visita':['inicio','contato'],
     'quem-somos/missao-visao-e-valores':['quem-somos','missao-visao-valores'],
     'quem-somos/o-que-fazemos':['quem-somos','o-que-fazemos'],
     'quem-somos/eixos-de-desenvolvimento':['quem-somos','eixos'],
@@ -3951,10 +3995,12 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
       var name=hash.slice(2)||'inicio';
       var anchor=ANCHORS[name];
       if(anchor){
+        // Vindo de outra página, pousa direto na seção; já estando nela, rola suave
+        var samePage=(current===anchor[0]);
         show(anchor[0],false,name);
         var el=document.getElementById(anchor[1]);
         if(el)requestAnimationFrame(function(){
-          el.scrollIntoView({behavior:initial?'auto':'smooth',block:'start'});
+          el.scrollIntoView({behavior:(initial||!samePage)?'instant':'smooth',block:'start'});
         });
         return;
       }
@@ -3973,6 +4019,11 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
     show('inicio',!initial);
   }
   window.addEventListener('hashchange',function(){route(false);});
+  // Clicar de novo no item da seção atual (hash igual) também rola até ela
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#/"]');
+    if(a&&a.getAttribute('href')===window.location.hash)route(false);
+  });
   route(true);
 })();
 </script>
