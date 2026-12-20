@@ -1812,6 +1812,24 @@ html.mvv-pin .qs-mvv .qs-reveal.inview .qs-step-icon{transform:scale(1)}
   html.mvv-pin .qs-mvv .qs-reveal{opacity:1;transform:none}
   html.mvv-pin .qs-mvv .qs-reveal .qs-step-icon{transform:none}
 }
+
+/* ——— Mobile: ajustes da página inicial (pedidos do Felipe) ———
+   1) A linha do hero ("Instituto Casa Sábios — ILPI · Maracanaú/CE ·
+      9 anos de cuidado") fica em uma linha só: sem quebra, com fonte
+      fluida e respiro menor entre os itens para caber na largura útil
+      mesmo nos celulares mais estreitos.
+   2) As fotos dos blocos editoriais (fachada em O Instituto e
+      cuidadora em Equipe) ocupam a mesma largura dos textos da
+      seção — antes começavam na coluna 3, estreitas e desalinhadas —
+      centralizadas na grade, com proporção 4/3. */
+@media (max-width:640px){
+  .hero-meta{flex-wrap:nowrap;white-space:nowrap;gap:0 6px;
+    font-size:min(2.65vw,.95rem);letter-spacing:-.01em}
+  .hero-meta>span{white-space:nowrap}
+  .split .col-photo,.split.reverse .col-photo{grid-column:1/13;
+    width:100%;margin-inline:auto}
+  .split img.photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+}
 </style>
 </head>
 <body>
